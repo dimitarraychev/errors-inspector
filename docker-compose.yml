@@ -1,10 +1,17 @@
 services:
   errors-inspector:
-    build: .
+    build:
+      context: .
+      network: host
     image: errors-inspector:latest
     container_name: errors-inspector
     ports:
       - "8086:80"
+      - "13443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx.crt:/etc/nginx/ssl/nginx.crt:ro
+      - ./nginx.key:/etc/nginx/ssl/nginx.key:ro
     restart: always
 
 networks:
