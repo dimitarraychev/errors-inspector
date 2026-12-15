@@ -1,8 +1,11 @@
+import { Fragment, useState, useEffect, type MouseEvent } from "react";
+import { FiPlus, FiMinus } from "react-icons/fi";
 import "./SideMenu.css";
 import logo from "../../assets/logo.svg";
 import menuLogo from "../../assets/menu.svg";
 import { useReportContext } from "../../context/ReportContext";
 import { getCodeColor } from "../../utils/codeColors";
+import EndpointsList from "../EndpointsList/EndpointsList";
 
 interface SideMenuProps {
   isCollapsed: boolean;
@@ -10,22 +13,41 @@ interface SideMenuProps {
 }
 
 const SideMenu = ({ isCollapsed, onCollapseToggle }: SideMenuProps) => {
-  const {
-    data,
-    selectedCodes,
-    setSelectedCodes,
-  } = useReportContext();
+  const { data, selectedCodes, setSelectedCodes, showTotal } =
+    useReportContext();
+  const [expandedCodes, setExpandedCodes] = useState<string[]>([]);
 
-  const codeTotals = data.codes;
-
-  const sortedCodes = Object.entries(codeTotals)
+  const sortedCodes = Object.entries(data.codes)
     .map(([code, total]) => ({ code, total }))
     .sort((a, b) => b.total - a.total);
+
+  // Collapse endpoint lists of codes that are no longer selected
+  // (manual deselect, "All Codes", or narrowing to one code via an endpoint)
+  useEffect(() => {
+    setExpandedCodes((prev) => {
+      const next = prev.filter((c) => selectedCodes.includes(c));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [selectedCodes]);
 
   const toggleCode = (code: string) => {
     setSelectedCodes((prev) =>
       prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code],
     );
+  };
+
+  const toggleExpand = (e: MouseEvent, code: string) => {
+    e.stopPropagation(); // don't trigger toggleCode
+    if (!selectedCodes.includes(code)) {
+      setSelectedCodes((prev) => [...prev, code]);
+    }
+    setExpandedCodes((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code],
+    );
+  };
+
+  const clearAll = () => {
+    setSelectedCodes([]);
   };
 
   return (
@@ -48,41 +70,65 @@ const SideMenu = ({ isCollapsed, onCollapseToggle }: SideMenuProps) => {
         </li>
 
         <li
-          className="report-code-nav active"
-          onClick={() => setSelectedCodes([])}
+          className={`report-code-nav ${showTotal ? "active" : ""}`}
+          onClick={clearAll}
         >
-          <span
-            className="code-color"
-            style={{
-              backgroundColor: "var(--orange)",
-            }}
-          />
-
-          <span>All Codes</span>
-          <span>{data.total}</span>
+          <span className="code-left">
+            <span
+              className={`color-dot ${showTotal ? "on" : ""}`}
+              style={
+                showTotal ? { backgroundColor: "var(--orange)" } : undefined
+              }
+            />
+            <span className="code-name">All Codes</span>
+          </span>
+          <span className="code-right">
+            <span>{data.total}</span>
+            <span className="expand-toggle placeholder" />
+          </span>
         </li>
 
-        {sortedCodes.map((report) => (
-          <li
-            className={`report-code-nav ${
-              selectedCodes.includes(report.code) ? "active" : ""
-            }`}
-            key={report.code}
-            onClick={() => toggleCode(report.code)}
-          >
-            {selectedCodes.includes(report.code) && (
-              <span
-                className="code-color"
-                style={{
-                  backgroundColor: getCodeColor(report.code),
-                }}
-              />
-            )}
-            <span>{report.code}</span>
+        {sortedCodes.map(({ code, total }) => {
+          const isSelected = selectedCodes.includes(code);
+          const isExpanded = isSelected && expandedCodes.includes(code);
 
-            <span>{report.total}</span>
-          </li>
-        ))}
+          return (
+            <Fragment key={code}>
+              <li
+                className={`report-code-nav ${isSelected ? "active" : ""}`}
+                onClick={() => toggleCode(code)}
+              >
+                <span className="code-left">
+                  <span
+                    className={`color-dot ${isSelected ? "on" : ""}`}
+                    style={
+                      isSelected
+                        ? { backgroundColor: getCodeColor(code) }
+                        : undefined
+                    }
+                  />
+                  <span className="code-name" title={code}>
+                    {code}
+                  </span>
+                </span>
+                <span className="code-right">
+                  <span>{total}</span>
+                  <button
+                    type="button"
+                    className={`expand-toggle ${isExpanded ? "open" : ""}`}
+                    onClick={(e) => toggleExpand(e, code)}
+                    aria-expanded={isExpanded}
+                    title={isExpanded ? "Hide endpoints" : "Show endpoints"}
+                  >
+                    {isExpanded ? <FiMinus /> : <FiPlus />}
+                  </button>
+                </span>
+              </li>
+
+              {isExpanded && <EndpointsList code={code} />}
+            </Fragment>
+          );
+        })}
       </ul>
     </div>
   );

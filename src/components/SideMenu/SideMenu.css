@@ -47,26 +47,6 @@
   transition-delay: 0.1s;
 }
 
-.collapse-toggle {
-  background: transparent;
-  border: none;
-  color: var(--text-primary);
-  cursor: pointer;
-  margin-left: auto;
-  height: 1.6rem;
-  aspect-ratio: 1/1;
-  user-select: none;
-}
-
-img#logo.selector-logo {
-  padding: 0;
-}
-
-.side-menu ul {
-  width: 100%;
-  overflow-y: auto;
-}
-
 .side-menu::before {
   content: "";
   position: absolute;
@@ -79,54 +59,17 @@ img#logo.selector-logo {
   );
 }
 
-.side-menu .report-code-nav-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  padding: var(--element-padding);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-secondary);
-  border-bottom: var(--sidebar-border);
-}
-
-.side-menu ul li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--element-padding);
-  margin: 0.2rem 0;
-  border-radius: var(--border-radius);
-  color: var(--text-primary);
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.side-menu ul li.active {
-  background: var(--active-bg);
-  color: var(--accent);
-  cursor: pointer;
-
-  box-shadow:
-    0 0 8px rgba(10, 132, 255, 0.25),
-    inset 0 0 6px rgba(10, 132, 255, 0.15);
-}
-
-.side-menu ul li:not(.active):not(.report-code-nav-header):hover {
-  background: var(--hover-bg);
-  color: var(--text-primary);
-  transform: var(--transform);
-  transition: var(--transition);
-  cursor: pointer;
-}
+/* ---------- Header / logo ---------- */
 
 .side-menu .logo-wrapper {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   position: relative;
+}
+
+.side-menu .logo {
+  height: 2rem;
 }
 
 .side-menu .logo-text {
@@ -144,15 +87,137 @@ img#logo.selector-logo {
   pointer-events: auto;
 }
 
-.side-menu .logo {
-  height: 2rem;
+.collapse-toggle {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  margin-left: auto;
+  height: 1.6rem;
+  aspect-ratio: 1/1;
+  user-select: none;
 }
 
-.code-color {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
+img#logo.selector-logo {
+  padding: 0;
+}
+
+/* ---------- Lists (codes + endpoints) ---------- */
+
+.side-menu ul {
+  width: 100%;
+  overflow-y: auto;
+}
+
+.side-menu .report-code-nav-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  padding: var(--element-padding);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  border-bottom: var(--sidebar-border);
+}
+
+.side-menu ul li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: var(--element-padding);
+  margin: 0.2rem 0;
   border-radius: var(--border-radius);
-  position: absolute;
-  right: 5rem;
+  color: var(--text-primary);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Shared selected style for codes and endpoints */
+.side-menu ul li.active {
+  background: var(--active-bg);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.side-menu
+  ul
+  li:not(.active):not(.report-code-nav-header):not(.endpoints-group):hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+  transform: var(--transform);
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+/* Shared color dot for codes and endpoints */
+.side-menu .color-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--border-radius);
+  border: 1px dashed var(--text-secondary);
+  box-sizing: border-box;
+}
+
+.side-menu .color-dot.on {
+  border: none;
+}
+
+/* ---------- Code row ---------- */
+
+.side-menu .code-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.side-menu .code-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-menu .code-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Expand (+/-) button ---------- */
+
+.side-menu .expand-toggle {
+  width: 1.25rem;
+  height: 1.25rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.side-menu .expand-toggle:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.side-menu .expand-toggle.open {
+  color: var(--accent);
+}
+
+.side-menu .expand-toggle.placeholder {
+  visibility: hidden;
 }

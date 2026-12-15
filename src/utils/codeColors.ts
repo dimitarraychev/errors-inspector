@@ -6,13 +6,19 @@ function hashCode(str: string) {
   return hash;
 }
 
+export function getCodeHue(code: string) {
+  return Math.abs(hashCode(code)) % 360;
+}
+
 export function getCodeColor(code: string) {
-  const hash = Math.abs(hashCode(code));
+  return `hsl(${getCodeHue(code)}, 80%, 55%)`;
+}
 
-  const hue = hash % 360;
-
-  const saturation = 80;
-  const lightness = 55; 
-
-  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+export function getEndpointColor(code: string, endpoint: string) {
+  const h = Math.abs(hashCode(endpoint));
+  const offset = 15 + (h % 60);            // 15–74° away from the code's hue
+  const sign = (h >> 8) & 1 ? 1 : -1;
+  const lightness = 40 + ((h >> 4) % 4) * 10; // 40–70%
+  const hue = (getCodeHue(code) + sign * offset + 360) % 360;
+  return `hsl(${hue}, 75%, ${lightness}%)`;
 }
